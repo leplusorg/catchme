@@ -32,7 +32,7 @@
     "site": "pnpm --filter @leplusorg/catchme-site run serve"
   },
   "devDependencies": {
-    "@types/node": "26.6.6",
+    "@types/node": "26.6.10",
     "turbo": "2.11.13",
     "typescript": "7.0.2"
   }
