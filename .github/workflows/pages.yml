@@ -59,7 +59,7 @@ jobs:
       # read package.json and treats the omitted input as caching-on. This is
       # the opt-out the action and the audit both understand.
       - name: Setup Node
-        uses: actions/setup-node@v7.1.0
+        uses: actions/setup-node@v7.2.0
         with:
           node-version: 20
           package-manager-cache: false
