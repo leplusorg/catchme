@@ -1,5 +1,10 @@
 # CatchMe
 
+[![CI](https://github.com/leplusorg/catchme/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/leplusorg/catchme/actions?query=workflow:"CI"+branch:main)
+[![Pages](https://github.com/leplusorg/catchme/actions/workflows/pages.yml/badge.svg?branch=main)](https://github.com/leplusorg/catchme/actions?query=workflow:"Pages"+branch:main)
+[![Maven Dependency Check](https://github.com/leplusorg/catchme/actions/workflows/maven-dependency-check.yml/badge.svg?branch=main)](https://github.com/leplusorg/catchme/actions?query=workflow:"Maven%20Dependency%20Check"+branch:main)
+[![OpenSSF Scorecard](https://api.securityscorecards.dev/projects/github.com/leplusorg/catchme/badge)](https://securityscorecards.dev/viewer/?uri=github.com/leplusorg/catchme)
+
 Exception Flow Explorer for Visual Studio Code.
 
 **[Install from the Visual Studio Code Marketplace](https://marketplace.visualstudio.com/items?itemName=leplusorg.catchme)**
