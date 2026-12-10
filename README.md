@@ -3,6 +3,7 @@
 [![CI](https://github.com/leplusorg/catchme/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/leplusorg/catchme/actions?query=workflow:"CI"+branch:main)
 [![Pages](https://github.com/leplusorg/catchme/actions/workflows/pages.yml/badge.svg?branch=main)](https://github.com/leplusorg/catchme/actions?query=workflow:"Pages"+branch:main)
 [![Maven Dependency Check](https://github.com/leplusorg/catchme/actions/workflows/maven-dependency-check.yml/badge.svg?branch=main)](https://github.com/leplusorg/catchme/actions?query=workflow:"Maven%20Dependency%20Check"+branch:main)
+[![OpenSSF Best Practices](https://www.bestpractices.dev/projects/17950/badge)](https://www.bestpractices.dev/projects/17950)
 [![OpenSSF Scorecard](https://api.securityscorecards.dev/projects/github.com/leplusorg/catchme/badge)](https://securityscorecards.dev/viewer/?uri=github.com/leplusorg/catchme)
 
 Exception Flow Explorer for Visual Studio Code.
