@@ -16,19 +16,22 @@ allowBuilds:
 # versions, so these overrides only stop the lockfile from going back below the
 # fix. Remove them once the minimatch versions in the tree require fixed
 # versions themselves, or as soon as osv-scanner still passes on a lockfile
-# regenerated without them. serialize-javascript (GHSA-5c6j-r48x-rmvq,
-# CVE-2026-34043; fixed in 7.0.5) comes from mocha 11 via @vscode/test-cli, and
-# mocha 11 depends on ^6.0.2, so this override is the only way to reach 7.x.
-# Remove it once @vscode/test-cli depends on mocha 12 or later (mocha 12 depends
-# on serialize-javascript ^7.1.1). diff (GHSA-73rr-hh4g-fpgx, CVE-2026-24001;
-# fixed in 8.0.3) also comes from mocha 11, which depends on ^7.0.0, and no 7.x
-# release has the fix, so this override is the only way to reach 8.x. mocha 11
-# only calls createPatch and diffWordsWithSpace, which diff 8 still exports.
-# Remove it together with the serialize-javascript one (mocha 12 depends on diff
-# ^9.0.0).
+# regenerated without them.
+#
+# Flagged by Dependabot on 2026-12-28, and in range everywhere, so these only
+# move the lockfile past the fix, like the brace-expansion ones: semver
+# (GHSA-rfgr-cjwv-66j6, CVE-2026-137201; fixed in 7.8.6), from Eleventy, vsce,
+# @vscode/test-electron and jsonwebtoken; glob (GHSA-3g3m-2fjr-6pw4,
+# CVE-2026-118773; fixed in 13.0.7), from mocha, @vscode/test-cli and
+# test-exclude; and @azure/msal-node (GHSA-xcx6-jx8p-x3h5, CVE-2026-109461;
+# fixed in 7.1.0), from vsce via @azure/identity 4.13.3, which depends on
+# ^6.0.0. That one is overridden one level up, at @azure/identity 4.14.1
+# (depends on ^7.1.0, within vsce's ^4.13.2), so msal-node keeps the version its
+# own caller declares. Remove all three under the same test as brace-expansion.
 overrides:
   "brace-expansion@<1.1.21": ^1.1.21
   "brace-expansion@>=2.0.0 <2.1.7": ^2.1.7
   "brace-expansion@>=3.0.0 <5.0.12": ^5.0.12
-  "serialize-javascript@<7.0.5": ^7.1.2
-  "diff@>=6.0.0 <8.0.3": ^8.0.3
+  "semver@>=7.0.0 <7.8.6": ^7.8.6
+  "glob@>=13.0.0 <13.0.7": ^13.0.7
+  "@azure/identity@<4.14.1": ^4.14.1
