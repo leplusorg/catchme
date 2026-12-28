@@ -54,6 +54,14 @@ test:integration`). They last passed before the call-chain work landed.
       status checks and merges immediately when none are configured. Until the
       `Node (build, lint, unit tests)` check is required on `main`, a breaking
       upstream bump would merge itself and the warning would be lost.
+- [ ] **Drop the CVE-2026-78254 suppression when the Java floor rises.**
+      `server-java/dependency-check-suppressions.xml` suppresses the Ant
+      1.10.17 path traversal because the fix (Ant 1.10.18) only ships in
+      jdt.ls 1.62.0+ and the Eclipse 2026-12 train, which all require Java 25,
+      while the runtime floor stays at Java 21 (ADR-0014). Ant is compile-time
+      only and is not in the shipped jar. When the floor moves to 25, bump both
+      p2 pins and delete the entry. Its `until` date (2027-06-30) makes the scan
+      fail again if this is forgotten.
 - [ ] **Move the Maven wrapper to 3.10 once Tycho supports it.** Maven 3.10.0
       replaces Resolver 1.9 with Resolver 2, whose request validator rejects
       classifiers containing `/`, `\`, `..` or `:`. Tycho 5.0.4 (the latest as

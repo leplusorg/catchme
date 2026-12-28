@@ -24,4 +24,9 @@ should get a real build file — but prefer JDK-only fixtures where possible.
 - Source root is `src/main/java`, declared in `.classpath`. Adding a new source
   tree means adding a `<classpathentry kind="src" …>` entry.
 - The JRE container is intentionally unpinned so any JDK jdt.ls runs on works.
+- **Sources must compile at Java 8.** The jdt.ls integration test
+  (`packages/core/test/jdtls-integration.mjs`) runs against a copy of this
+  project pinned to each level in its `LEVELS`, 8 being the lowest, so newer
+  syntax or JDK APIs fail it. Pinning happens in the copy only; this project
+  stays unpinned.
 - `bin/` is the compile output and is gitignored.

@@ -10,16 +10,25 @@
  * bindings, real subtype matching. The extension-host tests in
  * `.vscode-test.mjs` cover the UI; this covers the analysis.
  *
+ * The suite runs once per entry in LEVELS. jdt.ls itself needs a recent JDK,
+ * but the projects it analyzes are often on Java 8, 11 or 17, compiled at that
+ * level through `java.configuration.runtimes` or the build file. Each run
+ * copies the fixture to a temp directory, pins its compiler level there, and
+ * starts its own jdt.ls: one workspace holding several copies of the same
+ * classes would let a caller search wander into the wrong copy.
+ *
  * Usage:  node test/jdtls-integration.mjs
  * jdt.ls is downloaded once into JDTLS_HOME (default: a temp cache).
  */
 import { spawn } from "node:child_process";
 import {
+  cpSync,
   createWriteStream,
   existsSync,
   mkdirSync,
   readdirSync,
   readFileSync,
+  writeFileSync,
 } from "node:fs";
 import { rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
@@ -37,7 +46,20 @@ const JDTLS_URL = `https://download.eclipse.org/jdtls/milestones/1.60.0/jdt-lang
 const CACHE =
   process.env.JDTLS_HOME ||
   path.join(tmpdir(), `catchme-jdtls-${JDTLS_VERSION}`);
-const DATA = path.join(tmpdir(), `catchme-jdtls-data-${process.pid}`);
+
+/**
+ * Compiler levels to analyze the fixture at. `null` leaves the fixture as
+ * committed, at whatever level the JDK running jdt.ls implies. The others are
+ * the long-term-support releases older than the runtime floor that companies
+ * still build on. JDT no longer compiles below 1.8, so nothing older can be
+ * listed here.
+ */
+const LEVELS = [
+  { name: "runtime JDK", compliance: null },
+  { name: "Java 8", compliance: "1.8" },
+  { name: "Java 11", compliance: "11" },
+  { name: "Java 17", compliance: "17" },
+];
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
@@ -75,7 +97,33 @@ function configDir() {
   return arm ? "config_linux_arm" : "config_linux";
 }
 
-function start() {
+/**
+ * Copies the fixture to `dir` and, when `compliance` is set, pins its compiler
+ * level the way an Eclipse project does, in `.settings`. `release=enabled`
+ * compiles against that release's own class library, so a JDK 9+ API used from
+ * a Java 8 project fails here exactly as it would in the user's build.
+ */
+function prepareFixture(dir, compliance) {
+  cpSync(FIXTURE, dir, {
+    recursive: true,
+    filter: (src) => path.relative(FIXTURE, src) !== "bin",
+  });
+  if (!compliance) return;
+  mkdirSync(path.join(dir, ".settings"));
+  writeFileSync(
+    path.join(dir, ".settings/org.eclipse.jdt.core.prefs"),
+    [
+      "eclipse.preferences.version=1",
+      `org.eclipse.jdt.core.compiler.codegen.targetPlatform=${compliance}`,
+      `org.eclipse.jdt.core.compiler.compliance=${compliance}`,
+      "org.eclipse.jdt.core.compiler.release=enabled",
+      `org.eclipse.jdt.core.compiler.source=${compliance}`,
+      "",
+    ].join("\n"),
+  );
+}
+
+function start(data) {
   const launcher = path.join(
     CACHE,
     "plugins",
@@ -102,7 +150,7 @@ function start() {
       "-configuration",
       path.join(CACHE, configDir()),
       "-data",
-      DATA,
+      data,
     ],
     { stdio: ["pipe", "pipe", "pipe"] },
   );
@@ -169,13 +217,15 @@ function client(proc) {
 
 let pass = 0;
 let fail = 0;
+// The level under test, so a failure says which one it came from
+let label = "";
 const check = (name, fn) => {
   try {
     fn();
-    console.log(`  ok   ${name}`);
+    console.log(`  ok   [${label}] ${name}`);
     pass++;
   } catch (e) {
-    console.log(`  FAIL ${name} -> ${e.message}`);
+    console.log(`  FAIL [${label}] ${name} -> ${e.message}`);
     fail++;
   }
 };
@@ -213,32 +263,26 @@ const rangeOf = (text, needle) => {
 const THROW_STMT = 'throw new IOException("boom");';
 const HANDLER_STMT = "} catch (Exception e) {";
 
-let proc;
-try {
-  if (!existsSync(BUNDLE)) {
-    throw new Error(
-      `analyzer jar missing: ${BUNDLE}\nRun: pnpm run build:server && pnpm run copy:server`,
-    );
-  }
-  await ensureJdtls();
-
-  proc = start();
+/** Runs every check against `fixture` in a jdt.ls already started as `proc`. */
+async function suite(proc, fixture, compliance) {
   const lsp = client(proc);
-  const srcUri = `file://${path.join(FIXTURE, SRC_REL)}`;
+  const srcUri = `file://${path.join(fixture, SRC_REL)}`;
 
-  console.log("starting jdt.ls with the CatchMe analyzer bundle ...");
+  console.log(
+    `starting jdt.ls with the CatchMe analyzer bundle (${label}) ...`,
+  );
   await lsp.request("initialize", {
     processId: process.pid,
-    rootUri: `file://${FIXTURE}`,
+    rootUri: `file://${fixture}`,
     capabilities: {
       workspace: { executeCommand: { dynamicRegistration: true } },
     },
     initializationOptions: {
       bundles: [BUNDLE],
-      workspaceFolders: [`file://${FIXTURE}`],
+      workspaceFolders: [`file://${fixture}`],
       settings: { java: { autobuild: { enabled: true } } },
     },
-    workspaceFolders: [{ uri: `file://${FIXTURE}`, name: "java-fixtures" }],
+    workspaceFolders: [{ uri: `file://${fixture}`, name: "java-fixtures" }],
   });
   lsp.notify("initialized", {});
 
@@ -257,7 +301,24 @@ try {
   console.log("jdt.ls is ready\n");
   await sleep(4000);
 
-  const srcText = readFileSync(path.join(FIXTURE, SRC_REL), "utf8");
+  const exec = (command, args) =>
+    lsp.request("workspace/executeCommand", { command, arguments: args });
+
+  // Without this, a typo in the prefs file would silently fall back to the
+  // runtime level and the run would pass while testing nothing new.
+  if (compliance) {
+    const COMPLIANCE = "org.eclipse.jdt.core.compiler.compliance";
+    const settings = await exec("java.project.getSettings", [
+      `file://${fixture}`,
+      [COMPLIANCE],
+    ]);
+    check(`the project compiles at ${compliance}`, () => {
+      if (settings?.[COMPLIANCE] !== compliance)
+        throw new Error(`compliance=${settings?.[COMPLIANCE]}`);
+    });
+  }
+
+  const srcText = readFileSync(path.join(fixture, SRC_REL), "utf8");
   const throwRange = rangeOf(srcText, THROW_STMT);
   const HANDLER_LINE = lineContaining(srcText, HANDLER_STMT);
 
@@ -271,8 +332,6 @@ try {
   });
   await sleep(2000);
 
-  const exec = (command, args) =>
-    lsp.request("workspace/executeCommand", { command, arguments: args });
   const position = throwRange.start;
 
   const site = await exec("catchme.java.resolveThrowSite", [
@@ -337,8 +396,8 @@ try {
 
   // ---- interprocedural: throw in deep(), handler two hops away in top() ----
   const propRel = "src/main/java/fixtures/Propagation.java";
-  const propUri = `file://${path.join(FIXTURE, propRel)}`;
-  const propText = readFileSync(path.join(FIXTURE, propRel), "utf8");
+  const propUri = `file://${path.join(fixture, propRel)}`;
+  const propText = readFileSync(path.join(fixture, propRel), "utf8");
   // Survived the same reformat only because the line happened not to move;
   // the columns were already stale (character 8 landed mid-keyword).
   const propThrowRange = rangeOf(propText, THROW_STMT);
@@ -414,14 +473,41 @@ try {
     if (!Array.isArray(types) || types.length === 0)
       throw new Error(`got ${JSON.stringify(types)}`);
   });
-  console.log(`  (suggested ${types.length} types)`);
+  console.log(`  (suggested ${types.length} types)\n`);
+}
 
-  console.log(`\n${pass} passed, ${fail} failed`);
+try {
+  if (!existsSync(BUNDLE)) {
+    throw new Error(
+      `analyzer jar missing: ${BUNDLE}\nRun: pnpm run build:server && pnpm run copy:server`,
+    );
+  }
+  await ensureJdtls();
+
+  for (const { name, compliance } of LEVELS) {
+    label = name;
+    const tag = `${process.pid}-${compliance || "runtime"}`;
+    const fixture = path.join(tmpdir(), `catchme-fixture-${tag}`);
+    const data = path.join(tmpdir(), `catchme-jdtls-data-${tag}`);
+    let proc;
+    // One level failing to start must not hide the results of the others
+    try {
+      prepareFixture(fixture, compliance);
+      proc = start(data);
+      await suite(proc, fixture, compliance);
+    } catch (e) {
+      console.error(`\nERROR [${label}]: ${e?.stack || e}\n`);
+      fail++;
+    } finally {
+      if (proc) proc.kill("SIGTERM");
+      await rm(data, { recursive: true, force: true }).catch(() => {});
+      await rm(fixture, { recursive: true, force: true }).catch(() => {});
+    }
+  }
+
+  console.log(`${pass} passed, ${fail} failed`);
 } catch (e) {
   console.error(`\nERROR: ${e?.stack || e}`);
   fail++;
-} finally {
-  if (proc) proc.kill("SIGTERM");
-  await rm(DATA, { recursive: true, force: true }).catch(() => {});
 }
 process.exit(fail ? 1 : 0);

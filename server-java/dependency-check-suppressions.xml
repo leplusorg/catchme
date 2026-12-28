@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Every entry says why it is safe and when it stops applying. A wrong CPE
+     match is suppressed by CPE rather than CVE id, so a genuine CVE against the
+     same bundle still reports. A real CVE is suppressed only when no pin
+     compatible with the Java 21 runtime floor (ADR-0014) carries the fix, and
+     only against a bundle the shipped jar does not contain. -->
+<suppressions xmlns="https://jeremylong.github.io/DependencyCheck/dependency-suppression.1.3.xsd">
+  <suppress>
+    <notes><![CDATA[
+      org.eclipse.core.jobs is the Eclipse job scheduler. The analyzer matches it
+      by name to cpe:/a:jobs-plugin_project:jobs-plugin, an unrelated WordPress
+      plugin (CVE-2014-125035, an XSS in github.com/mrbobbybryant/Jobs-Plugin).
+    ]]></notes>
+    <packageUrl regex="true">^pkg:maven/p2\.eclipse\.plugin/org\.eclipse\.core\.jobs@.*$</packageUrl>
+    <cpe>cpe:/a:jobs-plugin_project:jobs-plugin</cpe>
+  </suppress>
+  <suppress until="2027-06-30Z">
+    <notes><![CDATA[
+      CVE-2026-78254 is a path traversal in Ant's ftp and scp tasks, fixed in Ant
+      1.10.18. Ant reaches the build only as part of the compile-time target
+      platform (org.eclipse.jdt.ls.core -> org.eclipse.jdt.apt.core ->
+      org.apache.ant). The shipped jar contains none of it, and nothing here runs
+      an Ant task. At runtime the analyzer uses the Ant of the jdt.ls inside the
+      user's redhat.java, which redhat.java updates.
+
+      Not fixed by a pin bump because every jdt.ls with Ant 1.10.18 (1.62.0 and
+      later, and the Eclipse 2026-12 train) requires Java 25, above the Java 21
+      floor. Remove this entry when the floor rises. The expiry date forces a
+      second look if it has not by then.
+    ]]></notes>
+    <packageUrl regex="true">^pkg:maven/p2\.eclipse\.plugin/org\.apache\.ant@1\.10\.17\..*$</packageUrl>
+    <vulnerabilityName>CVE-2026-78254</vulnerabilityName>
+  </suppress>
+</suppressions>

@@ -243,6 +243,7 @@
           <nvdApiKey>${dependencyCheck.NVDApiKey}</nvdApiKey>
           <ossIndexPassword>${dependencyCheck.ossIndexPassword}</ossIndexPassword>
           <skip>${dependencyCheck.skip}</skip>
+          <suppressionFile>dependency-check-suppressions.xml</suppressionFile>
         </configuration>
       </plugin>
       <plugin>
