@@ -48,6 +48,14 @@ test:integration`). They last passed before the call-chain work landed.
       adapt the source, rather than raising the floor or skipping past the bad
       version. `pnpm run typecheck:vscode-api` runs the same check on its own.
       See ADR-0019 and `tools/vscode-types-latest/README.md`.
+
+      The Dependabot ignore is the only guard. Bulk upgrade tools such as
+      npm-check-updates never read `dependabot.yml`, so they raise the floor pin
+      with everything else: one run on 2026-12-28 moved it to `1.150.0` in all
+      five packages. After such a run, put `@types/vscode` back before
+      committing; `pnpm test` fails until you do. If it keeps happening, add
+      `reject: ["@types/vscode"]` to a repo-root `.ncurc` file, which
+      npm-check-updates picks up automatically (confirmed on 2026-12-28).
 - [ ] **Require the CI check in branch protection.** The `@types/vscode`
       canary above only works if a red pull request actually stops:
       `automerge.yml` calls `gh pr merge --auto`, which waits for _required_
