@@ -56,6 +56,7 @@ test:integration`). They last passed before the call-chain work landed.
       committing; `pnpm test` fails until you do. If it keeps happening, add
       `reject: ["@types/vscode"]` to a repo-root `.ncurc` file, which
       npm-check-updates picks up automatically (confirmed on 2026-12-28).
+
 - [ ] **Require the CI check in branch protection.** The `@types/vscode`
       canary above only works if a red pull request actually stops:
       `automerge.yml` calls `gh pr merge --auto`, which waits for _required_
