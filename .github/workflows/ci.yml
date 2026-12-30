@@ -112,6 +112,28 @@ jobs:
           key: maven-${{ runner.os }}-${{ hashFiles('server-java/pom.xml', 'server-java/META-INF/MANIFEST.MF') }}
           restore-keys: maven-${{ runner.os }}-
 
+      # mvnw installs Maven under ~/.m2/wrapper, outside of the cached
+      # repository, so cache it too instead of downloading it from Maven
+      # Central in every run.
+      - name: Cache Maven wrapper
+        uses: actions/cache@v6.1.0
+        with:
+          path: ~/.m2/wrapper
+          key: maven-wrapper-${{ runner.os }}-${{ hashFiles('server-java/.mvn/wrapper/maven-wrapper.properties') }}
+
+      # Maven Central sometimes answers 403 to GitHub runners and mvnw only
+      # retries 5xx and 429 responses, so retry the download here.
+      - name: Download Maven
+        working-directory: server-java
+        run: |
+          for i in 1 2 3; do
+            if ./mvnw --version; then
+              exit 0
+            fi
+            sleep $((i * 20))
+          done
+          ./mvnw --version
+
       # Through the wrapper, not the runner's `mvn`: the wrapper pins (and
       # checksums) the Maven distribution, which in turn fixes the versions of
       # the default lifecycle plugins the pom does not declare. mvnw resolves
@@ -170,6 +192,25 @@ jobs:
           path: ~/.m2/repository
           key: maven-${{ runner.os }}-${{ hashFiles('server-java/pom.xml', 'server-java/META-INF/MANIFEST.MF') }}
           restore-keys: maven-${{ runner.os }}-
+
+      # See the java job.
+      - name: Cache Maven wrapper
+        uses: actions/cache@v6.1.0
+        with:
+          path: ~/.m2/wrapper
+          key: maven-wrapper-${{ runner.os }}-${{ hashFiles('server-java/.mvn/wrapper/maven-wrapper.properties') }}
+
+      # See the java job.
+      - name: Download Maven
+        working-directory: server-java
+        run: |
+          for i in 1 2 3; do
+            if ./mvnw --version; then
+              exit 0
+            fi
+            sleep $((i * 20))
+          done
+          ./mvnw --version
 
       # jdt.ls is a ~50 MB download; cache it across runs.
       - name: Cache jdt.ls
