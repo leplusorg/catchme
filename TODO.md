@@ -57,7 +57,7 @@ test:integration`). They last passed before the call-chain work landed.
       `reject: ["@types/vscode"]` to a repo-root `.ncurc` file, which
       npm-check-updates picks up automatically (confirmed on 2026-12-28).
 
-- [ ] **Keep `@types/node` on the extension host's Node major.** VS Code 1.105,
+- [ ] **Keep `@types/node` on the extension host's Node major.** Visual Studio Code 1.105,
       the `engines.vscode` floor, runs extensions on Node 22, so the types are
       pinned to `22.x` as of 2026-12-30. Types for a newer Node would let the
       code call APIs that the oldest supported editor does not have. CI runs on

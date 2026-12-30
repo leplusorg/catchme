@@ -57,7 +57,7 @@ the extension. It also forced the honesty model (ADR-0003) to be explicit rather
 than implicit, because providers differ wildly in what they can prove. Cost: more
 indirection than a Java-only build, and the core must defend against providers
 that overclaim. One wrinkle remains — the manifest still declares
-`onLanguage:java` as its only explicit activation event, relying on VS Code's
+`onLanguage:java` as its only explicit activation event, relying on Visual Studio Code's
 implicit command activation elsewhere.
 
 ---
@@ -541,7 +541,7 @@ to do:
   one.
 
 A check is left off only when its findings are noise: style, false positives,
-or not applicable to this code base. The reason goes in a comment where the
+or not applicable to this codebase. The reason goes in a comment where the
 check would have been configured (for PMD, `server-java/pmd-ruleset.xml`).
 
 **Consequences.** New code is held to every check that has found a real problem
