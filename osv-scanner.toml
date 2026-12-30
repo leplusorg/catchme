@@ -14,3 +14,36 @@
 id = "GHSA-vfj7-8cjw-p6xm"
 ignoreUntil = 2027-01-04T00:00:00Z
 reason = "No fixed braces release; only reachable through Eleventy's watch globs, which come from the site's own config."
+
+[[IgnoredVulns]]
+# glob 13 (CVE-2026-137196; brace expansion in `ignore` patterns is not capped
+# like it is in `pattern`) is fixed only in 14.0.6. Every dependent still
+# requires ^13 in its latest release: mocha 12.0.3 and c8's test-exclude 8.0.0,
+# both under @vscode/test-cli 0.0.16, and @vscode/test-cli itself. Overriding
+# to a new major behind their backs is riskier than the finding. Only reachable
+# through ignore patterns passed to those tools, and the only ones here come
+# from this repository's own test configuration. Remove this entry once those
+# dependents accept glob 14.
+id = "GHSA-qxr8-q827-836c"
+ignoreUntil = 2027-01-31T00:00:00Z
+reason = "Fix is glob 14, which no dependent accepts yet; only reachable through the repository's own test globs."
+
+[[IgnoredVulns]]
+# minimatch 10 (CVE-2026-118764; denial of service through a pattern that
+# expands into many glob parts) is fixed only in 11.0.1. Every dependent still
+# requires ^10 in its latest release: @vscode/vsce 4.1.1, @vscode/test-cli
+# 0.0.16, mocha 12.0.3, test-exclude 8.0.0 and glob 13. Only reachable with
+# patterns this repository writes (.vscodeignore and the integration-test
+# config). Remove this entry once those dependents accept minimatch 11.
+id = "GHSA-g3hv-75wg-m249"
+ignoreUntil = 2027-01-31T00:00:00Z
+reason = "Fix is minimatch 11, which no dependent accepts yet; only reachable through the repository's own patterns."
+
+[[IgnoredVulns]]
+# minimatch 10 (CVE-2026-140006; minimatch.escape() output can match more or
+# less than the literal input) is fixed only in 11.0.8. Same dependents as the
+# entry above. Only matters when a file name is escaped into a pattern, and the
+# names here are the repository's own files. Remove with the entry above.
+id = "GHSA-c859-jr93-m5j4"
+ignoreUntil = 2027-01-31T00:00:00Z
+reason = "Fix is minimatch 11, which no dependent accepts yet; only applies to the repository's own file names."
