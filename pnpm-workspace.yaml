@@ -2,6 +2,11 @@ packages:
   - "packages/*"
   - "site"
 
+# Refuse to install on a Node that the root engines field, or any dependency's,
+# excludes. pnpm only warns otherwise, which is how CI came to run on Node 20
+# although vitest 5 requires 22.12 and @vscode/test-electron 4 requires 24.5.
+engineStrict: true
+
 # Both postinstall scripts copy the platform binary out of a lockfile-pinned
 # optional dependency (@esbuild/<platform>, @vscode/vsce-sign-<platform>).
 allowBuilds:

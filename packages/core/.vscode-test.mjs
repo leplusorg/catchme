@@ -10,5 +10,8 @@ export default defineConfig({
   mocha: {
     ui: "tdd",
     timeout: 120_000,
+    // A stray .only would silently skip the rest of the suite. Allowed locally,
+    // rejected in CI, which is what vitest does by default.
+    forbidOnly: Boolean(process.env.CI),
   },
 });

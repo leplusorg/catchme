@@ -194,8 +194,8 @@ importers:
   .:
     devDependencies:
       '@types/node':
-        specifier: 26.6.12
-        version: 26.6.12
+        specifier: 22.20.8
+        version: 22.20.8
       turbo:
         specifier: 2.11.17
         version: 2.11.17
@@ -213,7 +213,7 @@ importers:
         version: 7.1.2
       vitest:
         specifier: 5.1.2
-        version: 5.1.2(@types/node@26.6.12)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2))
+        version: 5.1.2(@types/node@22.20.8)(vite@8.4.4(@types/node@22.20.8)(esbuild@0.28.2))
 
   packages/core:
     dependencies:
@@ -231,8 +231,8 @@ importers:
         specifier: 10.0.10
         version: 10.0.10
       '@types/node':
-        specifier: 26.6.12
-        version: 26.6.12
+        specifier: 22.20.8
+        version: 22.20.8
       '@types/vscode':
         specifier: 1.105.0
         version: 1.105.0
@@ -259,8 +259,8 @@ importers:
         version: link:../api
     devDependencies:
       '@types/node':
-        specifier: 26.6.12
-        version: 26.6.12
+        specifier: 22.20.8
+        version: 22.20.8
       '@types/vscode':
         specifier: 1.105.0
         version: 1.105.0
@@ -269,7 +269,7 @@ importers:
         version: 7.1.2
       vitest:
         specifier: 5.1.2
-        version: 5.1.2(@types/node@26.6.12)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2))
+        version: 5.1.2(@types/node@22.20.8)(vite@8.4.4(@types/node@22.20.8)(esbuild@0.28.2))
 
   packages/provider-lsp:
     dependencies:
@@ -278,8 +278,8 @@ importers:
         version: link:../api
     devDependencies:
       '@types/node':
-        specifier: 26.6.12
-        version: 26.6.12
+        specifier: 22.20.8
+        version: 22.20.8
       '@types/vscode':
         specifier: 1.105.0
         version: 1.105.0
@@ -288,7 +288,7 @@ importers:
         version: 7.1.2
       vitest:
         specifier: 5.1.2
-        version: 5.1.2(@types/node@26.6.12)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2))
+        version: 5.1.2(@types/node@22.20.8)(vite@8.4.4(@types/node@22.20.8)(esbuild@0.28.2))
 
   packages/testkit:
     dependencies:
@@ -297,8 +297,8 @@ importers:
         version: link:../api
     devDependencies:
       '@types/node':
-        specifier: 26.6.12
-        version: 26.6.12
+        specifier: 22.20.8
+        version: 22.20.8
       '@types/vscode':
         specifier: 1.105.0
         version: 1.105.0
@@ -307,7 +307,7 @@ importers:
         version: 7.1.2
       vitest:
         specifier: 5.1.2
-        version: 5.1.2(@types/node@26.6.12)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2))
+        version: 5.1.2(@types/node@22.20.8)(vite@8.4.4(@types/node@22.20.8)(esbuild@0.28.2))
 
   site:
     devDependencies:
@@ -868,8 +868,8 @@ packages:
   '@types/mocha@10.0.10':
     resolution: {integrity: sha512-xPyYSz1cMPnJQhl0CLMH68j3gprKZaTjG3s5Vi+fDgx+uhG9NOXwbVt52eFS8ECyXhyKcjDLCBEqBExKuiZb7Q==}
 
-  '@types/node@26.6.12':
-    resolution: {integrity: sha512-h66s0eBOU3ft10iH445vz5xkINr7pxStqYUwrKDsTPlSFX8cpr95NvPL7//EXRZSWHAS5lhQMp+sRWO5a3teXg==}
+  '@types/node@22.20.8':
+    resolution: {integrity: sha512-HIbu2jGjtyPQptTmB/D/rtGXwdz5ZRxQ9AkMJCT/t7jNNg/+91X+pOBGV9/PC1Qt78QXrnptUfkssoDQyWgsAA==}
 
   '@types/vscode@1.105.0':
     resolution: {integrity: sha512-Lotk3CTFlGZN8ray4VxJE7axIyLZZETQJVWi/lYoUVQuqfRxlQhVOfoejsD2V3dVXPSbS15ov5ZyowMAzgUqcw==}
@@ -2211,8 +2211,8 @@ packages:
   underscore@1.13.8:
     resolution: {integrity: sha512-DXtD3ZtEQzc7M8m4cXotyHR+FAS18C64asBYY5vqZexfYryNNnDc02W4hKg3rdQuqOYas1jkseX0+nZXjTXnvQ==}
 
-  undici-types@8.9.0:
-    resolution: {integrity: sha512-KTDyRTYX8sWmKXAikPHHSyc63CRPETMctyjKFupcC6OBLXT3xsN0e9aF7m+mIXutFWpUXuedtowG7iLOzp0kQg==}
+  undici-types@6.21.0:
+    resolution: {integrity: sha512-iwDZqg0QAGrg9Rav5H4n0M64c3mkR59cJ6wQp+7C4nI0gsmExaedaYLNO44eT4AtBBwjbTiGPMlt2Md0T9H9JQ==}
 
   unpipe@1.0.0:
     resolution: {integrity: sha512-pjy2bYhSsufwWlKwPc+l3cN7+wuJlK6uz0YdJEOlQDbl6jo/YlPi4mb8agUkVC8BF7V8NuzeyPNqRksA3hztKQ==}
@@ -2865,9 +2865,9 @@ snapshots:
 
   '@types/mocha@10.0.10': {}
 
-  '@types/node@26.6.12':
+  '@types/node@22.20.8':
     dependencies:
-      undici-types: 8.9.0
+      undici-types: 6.21.0
 
   '@types/vscode@1.105.0': {}
 
@@ -2942,14 +2942,14 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  '@vitest/mocker@5.1.2(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2))':
+  '@vitest/mocker@5.1.2(vite@8.4.4(@types/node@22.20.8)(esbuild@0.28.2))':
     dependencies:
       '@jridgewell/trace-mapping': 0.3.31
       '@vitest/spy': 5.1.2
       estree-walker: 3.0.3
       magic-string: 1.4.5
     optionalDependencies:
-      vite: 8.4.4(@types/node@26.6.12)(esbuild@0.28.2)
+      vite: 8.4.4(@types/node@22.20.8)(esbuild@0.28.2)
 
   '@vitest/spy@5.1.2': {}
 
@@ -4119,7 +4119,7 @@ snapshots:
 
   underscore@1.13.8: {}
 
-  undici-types@8.9.0: {}
+  undici-types@6.21.0: {}
 
   unpipe@1.0.0: {}
 
@@ -4137,7 +4137,7 @@ snapshots:
 
   version-range@4.15.0: {}
 
-  vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2):
+  vite@8.4.4(@types/node@22.20.8)(esbuild@0.28.2):
     dependencies:
       lightningcss: 1.33.0
       picomatch: 4.0.7
@@ -4145,15 +4145,15 @@ snapshots:
       rolldown: 1.5.0
       tinyglobby: 0.2.17
     optionalDependencies:
-      '@types/node': 26.6.12
+      '@types/node': 22.20.8
       esbuild: 0.28.2
       fsevents: 2.3.3
       napi-windows-process-start-time: 0.1.0
 
-  vitest@5.1.2(@types/node@26.6.12)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)):
+  vitest@5.1.2(@types/node@22.20.8)(vite@8.4.4(@types/node@22.20.8)(esbuild@0.28.2)):
     dependencies:
       '@types/chai': 5.2.3
-      '@vitest/mocker': 5.1.2(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2))
+      '@vitest/mocker': 5.1.2(vite@8.4.4(@types/node@22.20.8)(esbuild@0.28.2))
       chai: 6.3.0
       es-module-lexer: 2.3.2
       expect-type: 1.4.0
@@ -4164,10 +4164,10 @@ snapshots:
       tinybench: 6.2.3
       tinyexec: 1.3.1
       tinyglobby: 0.2.17
-      vite: 8.4.4(@types/node@26.6.12)(esbuild@0.28.2)
+      vite: 8.4.4(@types/node@22.20.8)(esbuild@0.28.2)
       why-is-node-running: 3.2.1
     optionalDependencies:
-      '@types/node': 26.6.12
+      '@types/node': 22.20.8
     transitivePeerDependencies:
       - msw
 

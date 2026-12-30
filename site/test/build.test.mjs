@@ -7,7 +7,7 @@
  *
  * Run after `eleventy`: `pnpm --filter @leplusorg/catchme-site test`
  */
-import assert from "node:assert";
+import assert from "node:assert/strict";
 import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -84,9 +84,9 @@ check("loads no third-party assets", () => {
           ...text.matchAll(
             /(?:@import\s+|url\()\s*["']?(https?:\/\/[^"')]+)/gi,
           ),
-        ].map((m) => m[1])
+        ].flatMap((m) => m[1] ?? [])
       : ASSET_POSITIONS.flatMap((re) =>
-          [...text.matchAll(re)].map((m) => m[1]),
+          [...text.matchAll(re)].flatMap((m) => m[1] ?? []),
         );
     offenders.push(...found.filter((u) => !u.startsWith(OWN_ORIGIN)));
   }
@@ -105,7 +105,7 @@ check("prefixes every internal asset path with the base path", () => {
   for (const f of html) {
     const text = readFileSync(f, "utf8");
     for (const m of text.matchAll(/(?:src|href)="(\/[^"]*)"/g)) {
-      const url = m[1];
+      const url = m[1] ?? "/catchme/"; // group 1 always takes part in a match
       if (url !== "/catchme/" && !url.startsWith("/catchme/")) bare.push(url);
     }
   }
@@ -117,7 +117,6 @@ check("prefixes every internal asset path with the base path", () => {
 });
 
 check("resolves the stylesheet and icon under the base path", () => {
-  const index = readFileSync(path.join(SITE, "index.html"), "utf8");
   assert.ok(
     index.includes('href="/catchme/styles.css"'),
     "stylesheet not prefixed",

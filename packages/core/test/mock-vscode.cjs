@@ -76,9 +76,9 @@ class MarkdownString {
   }
 }
 class TreeItem {
-  constructor(label, state) {
+  constructor(label, collapsibleState) {
     this.label = label;
-    this.collapsibleState = state;
+    this.collapsibleState = collapsibleState;
   }
 }
 class Disposable {
@@ -138,14 +138,14 @@ class CancellationTokenSource {
 const state = {
   commands: new Map(),
   contextKeys: new Map(),
-  treeViews: [],
+  treeViews: /** @type {any[]} */ ([]),
   documents: new Map(),
-  messages: [],
+  messages: /** @type {any[]} */ ([]),
   /** every executeCommand call, so tests can assert on built-ins we invoke */
-  executed: [],
+  executed: /** @type {any[]} */ ([]),
   /** listeners captured so tests can drive the editor lifecycle */
-  activeEditorListeners: [],
-  selectionListeners: [],
+  activeEditorListeners: /** @type {any[]} */ ([]),
+  selectionListeners: /** @type {any[]} */ ([]),
   /** uri string -> [{ fromUri, range }] used by the Call Hierarchy commands */
   incomingCalls: new Map(),
   quickPickAnswer: undefined,
@@ -193,6 +193,7 @@ const commands = {
 };
 
 const window = {
+  /** @type {any} */
   activeTextEditor: undefined,
   createTreeView(id, opts) {
     const v = {

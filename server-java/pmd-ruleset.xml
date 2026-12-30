@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ruleset name="catchme"
+    xmlns="http://pmd.sourceforge.net/ruleset/2.0.0"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://pmd.sourceforge.net/ruleset/2.0.0 https://pmd.sourceforge.io/ruleset_2_0_0.xsd">
+  <description>
+    On top of maven-pmd-plugin's default ruleset (also listed in pom.xml): every
+    category that finds defects, minus the rules whose findings here are noise,
+    plus the exception-handling rules from the design category. Code style,
+    documentation and the rest of design stay out: their findings are taste,
+    not bugs. A real finding that is deliberate, or cannot be fixed yet, gets a
+    "NOPMD - Rule, reason" comment on its line rather than an exclusion here
+    (ECJ rejects @SuppressWarnings("PMD.Rule")). See ADR-0020.
+  </description>
+
+  <rule ref="category/java/bestpractices.xml">
+    <!-- Walking up the AST by reassigning the node parameter is the idiom. -->
+    <exclude name="AvoidReassigningParameters" />
+  </rule>
+  <rule ref="category/java/errorprone.xml">
+    <!-- Flags every comparison with a string literal, such as a type name. -->
+    <exclude name="AvoidLiteralsInIfCondition" />
+  </rule>
+  <rule ref="category/java/multithreading.xml">
+    <!-- Flags every Map, including single-threaded locals built for JSON. -->
+    <exclude name="UseConcurrentHashMap" />
+  </rule>
+  <rule ref="category/java/performance.xml">
+    <!-- Allocating per iteration is how the walk copies its frames. -->
+    <exclude name="AvoidInstantiatingObjectsInLoops" />
+  </rule>
+  <rule ref="category/java/security.xml" />
+
+  <!-- An exception-flow analyzer should model exceptions precisely itself. A
+       catch (Exception) also swallows OperationCanceledException, which is how
+       jdt.ls cancels a request. -->
+  <rule ref="category/java/design.xml/AvoidCatchingGenericException" />
+  <rule ref="category/java/design.xml/AvoidRethrowingException" />
+  <rule ref="category/java/design.xml/AvoidThrowingNewInstanceOfSameException" />
+  <rule ref="category/java/design.xml/AvoidThrowingNullPointerException" />
+  <rule ref="category/java/design.xml/AvoidThrowingRawExceptionTypes" />
+  <rule ref="category/java/design.xml/ExceptionAsFlowControl" />
+  <rule ref="category/java/design.xml/SignatureDeclareThrowsException" />
+</ruleset>

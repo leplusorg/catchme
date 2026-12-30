@@ -57,7 +57,7 @@ the extension. It also forced the honesty model (ADR-0003) to be explicit rather
 than implicit, because providers differ wildly in what they can prove. Cost: more
 indirection than a Java-only build, and the core must defend against providers
 that overclaim. One wrinkle remains — the manifest still declares
-`onLanguage:java` as its only explicit activation event, relying on VS Code's
+`onLanguage:java` as its only explicit activation event, relying on Visual Studio Code's
 implicit command activation elsewhere.
 
 ---
@@ -504,3 +504,49 @@ needs the network, and a version whose types cannot be fetched is skipped
 rather than failed, since a network error is not something the developer can
 act on. `--strict` removes that tolerance for CI, where the registry is
 expected to be reachable.
+
+## ADR-0020 — Enable a strict check when its findings are real, and suppress per occurrence
+
+**Status:** Accepted (2026-12-30)
+
+**Context.** A review of every compiler and linter setting that could be made
+stricter turned up checks with no findings, checks with a handful, and checks
+that would break the build with dozens. Some of the findings were real
+defects: two `catch (Exception)` blocks in the Java analyzer also caught
+`OperationCanceledException`, so a cancelled request either gave a wrong
+answer or reported a bogus failure; an integration-test download piped a
+stream with no error handling and hung instead of failing; and CI ran on
+Node 20 while vitest 5 requires 22.12 and `@vscode/test-electron` 4 requires
+24.5, which pnpm reported only as a warning. Others were not defects at all:
+codestyle and documentation rules, PMD's `UseConcurrentHashMap` on local maps
+or TypeScript's `verbatimModuleSyntax`, which is incompatible with the CommonJS
+output.
+
+**Decision.** Classify each check by whether its findings are real, not by how
+many there are or whether they break the build. A check whose findings are real
+is enabled. The occurrences that are easy to fix are fixed. The ones that are
+deliberate, or not easy to fix yet, get the narrowest suppression available,
+with the reason next to it, and a `TODO.md` item when there is something left
+to do:
+
+- Biome: `// biome-ignore` on the line, or a file-pattern override in
+  `.biome.json` when the whole pattern is legitimate (test fakes and no-op mock
+  methods).
+- PMD: `// NOPMD - Rule, reason` on the line. ECJ rejects
+  `@SuppressWarnings("PMD.…")` as an unknown token, and that ECJ check is worth
+  keeping since it catches misspelt suppressions. PMD's own
+  `UnnecessaryWarningSuppression` reports a `NOPMD` that no longer suppresses
+  anything.
+- ECJ: `@SuppressWarnings` with an ECJ token on the smallest element that takes
+  one.
+
+A check is left off only when its findings are noise: style, false positives,
+or not applicable to this codebase. The reason goes in a comment where the
+check would have been configured (for PMD, `server-java/pmd-ruleset.xml`).
+
+**Consequences.** New code is held to every check that has found a real problem
+here, including checks that currently need exceptions. Exceptions stay visible:
+each one is next to the code it excuses, with its reason, so a reviewer can
+question it and a later change can remove it. The cost is a few suppression
+comments, and checks that occasionally need a judgement call on whether a new
+finding is real.

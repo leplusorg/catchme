@@ -1,4 +1,4 @@
-import * as assert from "node:assert";
+import * as assert from "node:assert/strict";
 import * as vscode from "vscode";
 import type {
   CatchMeApi,
@@ -122,12 +122,10 @@ suite("CatchMe extension", () => {
       },
       resolveThrowSite: () => undefined,
       suggestExceptionTypes: () => [],
-      analyzeExceptionFlow: async (
-        request: FlowRequest,
-      ): Promise<FlowResult> => {
+      analyzeExceptionFlow: async (req: FlowRequest): Promise<FlowResult> => {
         calls += 1;
         return {
-          throwSite: request.throwSite,
+          throwSite: req.throwSite,
           paths: [],
           terminals: [],
           partial: false,

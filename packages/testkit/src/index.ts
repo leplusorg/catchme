@@ -88,7 +88,11 @@ export interface ParsedFixture {
  * greedily swallow a trailing `definite`/`possible` as if it were a type id.
  */
 const ANNOTATION = /\/\/\s*@(throws|caught|escapes|uncaught|unknown)\b(.*)$/;
-const CONFIDENCE = new Set(["definite", "possible"]);
+const CONFIDENCE: ReadonlySet<string> = new Set<Confidence>([
+  "definite",
+  "possible",
+]);
+const isConfidence = (tok: string): tok is Confidence => CONFIDENCE.has(tok);
 
 /**
  * Parse fixture annotations out of raw source text.
@@ -111,7 +115,7 @@ export function parseFixture(text: string): ParsedFixture {
     let confidence: Confidence | undefined;
     let typeId: string | undefined;
     for (const tok of (m[2] ?? "").trim().split(/\s+/).filter(Boolean)) {
-      if (CONFIDENCE.has(tok)) confidence ??= tok as Confidence;
+      if (isConfidence(tok)) confidence ??= tok;
       else typeId ??= tok;
     }
 
@@ -192,11 +196,10 @@ export function checkInvariants(
 const NOOP_PROGRESS = { report: () => undefined };
 const DEFAULT_CANCELLATION_BUDGET_MS = 2_000;
 
-const token = (cancelled: boolean): vscode.CancellationToken =>
-  ({
-    isCancellationRequested: cancelled,
-    onCancellationRequested: () => ({ dispose() {} }),
-  }) as unknown as vscode.CancellationToken;
+const token = (cancelled: boolean): vscode.CancellationToken => ({
+  isCancellationRequested: cancelled,
+  onCancellationRequested: () => ({ dispose: () => undefined }),
+});
 
 const lineOf = (sink: Sink): number => sink.location.range.start.line;
 

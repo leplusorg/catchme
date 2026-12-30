@@ -9,12 +9,15 @@
  * Hierarchy walk, tree rendering, and the context keys that gate the menus.
  * It needs no dependencies and no display, so it runs anywhere.
  */
-const assert = require("node:assert");
+const assert = require("node:assert/strict");
 const Module = require("node:module");
 const path = require("node:path");
 
 const vscode = require(path.join(__dirname, "mock-vscode.cjs"));
+// Module._load is internal to Node, so @types/node does not declare it.
+// @ts-expect-error
 const orig = Module._load;
+// @ts-expect-error
 Module._load = function (request, ...rest) {
   if (request === "vscode") return vscode;
   return orig.call(this, request, ...rest);
@@ -295,7 +298,7 @@ const OPTIONS = {
 
   /** Register a provider returning `result`, run findCatchers, return roots. */
   const renderWith = async (paths, terminals, partial) => {
-    const reg = api.registerProvider({
+    const scoped = api.registerProvider({
       languages: ["plaintext"],
       capabilities: caps(),
       resolveThrowSite: () => ({
@@ -314,7 +317,7 @@ const OPTIONS = {
     });
     await vscode.__setActiveEditor(S.documents.get(APP), 0);
     await S.commands.get("catchme.findCatchers")();
-    reg.dispose();
+    scoped.dispose();
     return tree.getChildren();
   };
 
@@ -472,7 +475,7 @@ const OPTIONS = {
 
   await acheck("expandPath re-runs with a deeper cap", async () => {
     let seenDepth = 0;
-    const reg = api.registerProvider({
+    const scoped = api.registerProvider({
       languages: ["plaintext"],
       capabilities: caps(),
       resolveThrowSite: () => ({
@@ -493,7 +496,7 @@ const OPTIONS = {
       },
     });
     await S.commands.get("catchme.expandPath")(4);
-    reg.dispose();
+    scoped.dispose();
     assert.ok(seenDepth >= 8, `expected a deeper cap, got ${seenDepth}`);
   });
 
@@ -693,7 +696,7 @@ const OPTIONS = {
     confidence: "possible",
   };
   const renderUncaught = async () => {
-    const reg = api.registerProvider({
+    const scoped = api.registerProvider({
       languages: ["plaintext"],
       capabilities: caps(),
       resolveThrowSite: () => ({
@@ -712,7 +715,7 @@ const OPTIONS = {
     });
     await vscode.__setActiveEditor(S.documents.get(APP), 0);
     await S.commands.get("catchme.findCatchers")();
-    reg.dispose();
+    scoped.dispose();
   };
 
   // Off by default: an analysis is an explicit action, so it should not quietly

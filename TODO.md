@@ -57,6 +57,17 @@ test:integration`). They last passed before the call-chain work landed.
       `reject: ["@types/vscode"]` to a repo-root `.ncurc` file, which
       npm-check-updates picks up automatically (confirmed on 2026-12-28).
 
+- [ ] **Keep `@types/node` on the extension host's Node major.** Visual Studio Code 1.105,
+      the `engines.vscode` floor, runs extensions on Node 22, so the types are
+      pinned to `22.x` as of 2026-12-30. Types for a newer Node would let the
+      code call APIs that the oldest supported editor does not have. CI runs on
+      Node 24 because the dev tooling needs it (`@vscode/test-electron` 4
+      requires 24.5), which is why `engines.node` and `node-version` are not the
+      reference here. `dependabot.yml` ignores major updates for this reason;
+      raise the major by hand when the `engines.vscode` floor moves to an editor
+      on a newer Node. The same npm-check-updates caveat as `@types/vscode`
+      applies.
+
 - [ ] **Require the CI check in branch protection.** The `@types/vscode`
       canary above only works if a red pull request actually stops:
       `automerge.yml` calls `gh pr merge --auto`, which waits for _required_
@@ -123,6 +134,26 @@ test:integration`). They last passed before the call-chain work landed.
       Gitignored, local only. Pinning a version would stop the growth but would
       also have hidden the 1.110+ binary-rename break, so leaving it unpinned is
       the deliberate choice.
+- [ ] **Type the test fakes instead of asserting them.** Biome's
+      `noUnsafeTypeAssertion` is on for `src/` but off for test files, which
+      hand partial fakes to the code under test with `as` (37 occurrences
+      across the five `*.test.ts` files, as of 2026-12-30). Move them onto one
+      typed helper per package (for example `fake<T>(parts: Partial<T>): T`),
+      so the cast lives in a single place with a suppression comment. Then
+      drop `noUnsafeTypeAssertion` from the test override in `.biome.json`.
+- [ ] **Turn on ECJ's annotation-based null analysis.** `server-java/pom.xml`
+      enables ECJ's flow-based `null` warnings, but not `nullAnnot`, which also
+      checks method contracts. It needs `org.eclipse.jdt.annotation` as a bundle
+      dependency and `@NonNullByDefault` on the package. The JDT DOM API is not
+      annotated, so expect external annotations or casts where AST nodes come
+      back nullable.
+- [ ] **Use unnamed catch parameters once Java 22 is the floor.**
+      `ExceptionFlowAnalyzer.findCallers` ignores its `OperationCanceledException`
+      and `CatchMeDelegateCommandHandler.isThrowable` its `JavaModelException`,
+      and Java 21 (`java.minVersion`) has no `_` for that. Both methods carry a
+      method-wide `@SuppressWarnings("unused")` for ECJ's
+      `unusedExceptionParam`. Replace them with `catch (… _)` when
+      `java.minVersion` reaches 22.
 
 ## Standing rules
 
@@ -132,4 +163,7 @@ Not closeable, but easy to forget:
   `--frozen-lockfile` and will fail on drift.
 - **Run `pnpm run typecheck` before pushing.** `pnpm run build` bundles
   `packages/core` with esbuild, which strips types without checking them, so the
-  build alone cannot catch a type error there.
+  build alone cannot catch a type error there. `typecheck` also checks the plain
+  JavaScript (`tsconfig.js.json`). The unit tests, which vitest runs without
+  checking types, are checked by `pnpm run lint` (`tsconfig.test.json` in each
+  package).

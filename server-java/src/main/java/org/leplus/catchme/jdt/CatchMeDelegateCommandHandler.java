@@ -194,7 +194,12 @@ public class CatchMeDelegateCommandHandler implements IDelegateCommandHandler {
    * @param throwable {@code java.lang.Throwable} as resolved in the project.
    * @param monitor progress and cancellation for the supertype hierarchy.
    * @return true for a throwable type; false as well when the hierarchy cannot be computed.
+   * @throws org.eclipse.core.runtime.OperationCanceledException if the request is cancelled, rather
+   *     than answering false for a type whose hierarchy was never read.
    */
+  // The JavaModelException is the documented false answer, so it is ignored. Java 21 has no unnamed
+  // catch parameter (`_`); see the TODO.md item.
+  @SuppressWarnings("unused")
   private static boolean isThrowable(IType type, IType throwable, IProgressMonitor monitor) {
     try {
       ITypeHierarchy h = type.newSupertypeHierarchy(monitor);
@@ -204,7 +209,7 @@ public class CatchMeDelegateCommandHandler implements IDelegateCommandHandler {
         }
       }
       return throwable.getFullyQualifiedName().equals(type.getFullyQualifiedName());
-    } catch (Exception e) {
+    } catch (JavaModelException e) {
       return false;
     }
   }

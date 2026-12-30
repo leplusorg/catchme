@@ -51,7 +51,7 @@ jobs:
       - name: Setup Node
         uses: actions/setup-node@v7.2.0
         with:
-          node-version: 20
+          node-version: 24
           package-manager-cache: false
 
       - name: Setup JDK
@@ -147,7 +147,7 @@ jobs:
       - name: Setup Node
         uses: actions/setup-node@v7.2.0
         with:
-          node-version: 20
+          node-version: 24
           package-manager-cache: false # see the extension job above
           registry-url: https://registry.npmjs.org
 

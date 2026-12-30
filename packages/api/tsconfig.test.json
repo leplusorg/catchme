@@ -1,0 +1,16 @@
+{
+  "//": "Type-checks the unit tests, which tsconfig.json leaves out of the build and vitest runs without checking types. Vitest bundles them as ES modules, hence the bundler resolution.",
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "module": "preserve",
+    "moduleResolution": "bundler",
+    "composite": false,
+    "declaration": false,
+    "declarationMap": false,
+    "noEmit": true,
+    "rootDir": ".",
+    "types": ["node"]
+  },
+  "include": ["src", "test", "vitest.config.ts"],
+  "exclude": []
+}

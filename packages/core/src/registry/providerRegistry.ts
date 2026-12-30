@@ -84,9 +84,11 @@ export class ProviderRegistry implements vscode.Disposable {
     for (const ext of vscode.extensions.all) {
       const contributed = ext.packageJSON?.contributes?.exceptionFlowProviders;
       if (Array.isArray(contributed)) {
-        for (const c of contributed as ProviderContribution[]) {
-          if (c?.language)
-            out.push({ language: c.language, extensionId: ext.id });
+        // Another extension's manifest: check the shape instead of trusting it.
+        for (const c of contributed) {
+          const language: unknown = c?.language;
+          if (typeof language === "string" && language)
+            out.push({ language, extensionId: ext.id });
         }
       }
     }
