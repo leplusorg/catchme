@@ -116,9 +116,9 @@ export class GenericLspProvider implements ExceptionFlowProvider {
     _progress: FlowProgress,
     _token: vscode.CancellationToken,
   ): Promise<FlowResult> {
-    const document = (await vscode.workspace.openTextDocument(
+    const document = await vscode.workspace.openTextDocument(
       request.throwSite.uri,
-    )) as vscode.TextDocument;
+    );
 
     const steps = this.resolveAt(
       document,
@@ -144,9 +144,7 @@ export class GenericLspProvider implements ExceptionFlowProvider {
     exceptionType: ExceptionTypeRef,
     _token: vscode.CancellationToken,
   ): Promise<readonly Sink[]> {
-    const document = (await vscode.workspace.openTextDocument(
-      callSite.uri,
-    )) as vscode.TextDocument;
+    const document = await vscode.workspace.openTextDocument(callSite.uri);
     return this.resolveAt(
       document,
       document.offsetAt(callSite.range.start),
@@ -202,9 +200,9 @@ export class GenericLspProvider implements ExceptionFlowProvider {
           ? "escapes the enclosing function"
           : "no enclosing function found",
         confidence: "possible",
-        reason: fn
-          ? undefined
-          : "the scanner could not identify a function boundary",
+        ...(fn
+          ? {}
+          : { reason: "the scanner could not identify a function boundary" }),
       },
     ];
   }

@@ -9,8 +9,8 @@
     "build": "eleventy",
     "serve": "eleventy --serve",
     "clean": "rm -rf _site",
-    "lint": "echo \"(no typecheck: plain templates and CSS)\"",
-    "test": "node test/build.test.mjs"
+    "lint": "echo \"(templates and CSS; the root typecheck covers the JavaScript)\"",
+    "test": "node --throw-deprecation test/build.test.mjs"
   },
   "devDependencies": {
     "@11ty/eleventy": "3.2.0"

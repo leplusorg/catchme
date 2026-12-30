@@ -62,8 +62,8 @@ const EXCLUDES_TESTS = PACKAGES.filter((p) => p !== "core");
 // stderr is piped, not inherited: execFileSync inherits it by default, and
 // `npm pack` prints a full tarball manifest there on *success*, which would
 // bury the result. Captured output is surfaced on failure instead.
-const run = (cmd, args, opts = {}) =>
-  execFileSync(cmd, args, {
+const run = (cmd, argv, opts = {}) =>
+  execFileSync(cmd, argv, {
     encoding: "utf8",
     stdio: ["ignore", "pipe", "pipe"],
     ...opts,

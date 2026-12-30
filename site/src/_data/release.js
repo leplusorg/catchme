@@ -48,7 +48,10 @@ export default async function () {
       return unavailable;
     }
 
-    const data = await response.json();
+    const data =
+      /** @type {{ tag_name?: string, html_url?: string, published_at?: string }} */ (
+        await response.json()
+      );
     return {
       available: Boolean(data.tag_name),
       tag: data.tag_name ?? null,

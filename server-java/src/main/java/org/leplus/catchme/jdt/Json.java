@@ -43,8 +43,8 @@ final class Json {
     Map<String, Object> out = new LinkedHashMap<>();
     int line = root.getLineNumber(offset);
     int column = root.getColumnNumber(offset);
-    out.put("line", Math.max(line - 1, 0));
-    out.put("character", Math.max(column, 0));
+    out.put("line", Integer.valueOf(Math.max(line - 1, 0)));
+    out.put("character", Integer.valueOf(Math.max(column, 0)));
     return out;
   }
 
@@ -130,7 +130,7 @@ final class Json {
     out.put("uri", uri(unit));
     out.put("range", range);
     out.put("exceptionType", exceptionType);
-    out.put("simulated", simulated);
+    out.put("simulated", Boolean.valueOf(simulated));
     return out;
   }
 
@@ -179,7 +179,7 @@ final class Json {
   static Map<String, Object> path(List<Object> steps, int depth, boolean truncated) {
     Map<String, Object> out = new LinkedHashMap<>();
     out.put("steps", steps);
-    out.put("depth", depth);
+    out.put("depth", Integer.valueOf(depth));
     if (truncated) {
       out.put("truncated", Boolean.TRUE);
     }

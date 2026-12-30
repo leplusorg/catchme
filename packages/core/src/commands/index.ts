@@ -181,7 +181,7 @@ async function pickExceptionType(
   const items: Item[] = suggestions.map((t) => ({
     label: t.label,
     description: t.id,
-    detail: t.kind && t.kind !== "unknown" ? t.kind : undefined,
+    ...(t.kind && t.kind !== "unknown" ? { detail: t.kind } : {}),
     value: t,
   }));
   items.push({ label: "$(edit) Enter a fully-qualified type name…" });

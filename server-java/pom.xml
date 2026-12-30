@@ -187,7 +187,7 @@
                checks every existing doc comment, including missing
                @param/@return/@throws tags. -->
           <compilerArgs>
-            <arg>-warn:+allDeprecation,dep-ann,uselessTypeCheck,fallthrough,hashCode,over-ann,static-access,unusedAllocation,unusedArgument,unusedImport,unusedLabel,unusedLocal,unusedPrivate,unusedThrown,unusedTypeArgs,javadoc,semicolon</arg>
+            <arg>-warn:+allDeprecation,dep-ann,uselessTypeCheck,fallthrough,hashCode,over-ann,static-access,unusedAllocation,unusedArgument,unusedImport,unusedLabel,unusedLocal,unusedPrivate,unusedThrown,unusedTypeArgs,javadoc,semicolon,boxing,null,syntacticAnalysis,includeAssertNull,allOver-ann,hiding,enumSwitch,conditionAssign,emptyBlock,unlikelyEqualsArgumentType,intfRedundant,finalBound,allDeadCode,syncOverride,unusedThrownWhenOverriding,unusedThrownIncludeDocComment,unusedParamIncludeDoc,unusedExceptionParam</arg>
             <arg>-failOnWarning</arg>
           </compilerArgs>
         </configuration>
@@ -252,6 +252,10 @@
         <version>3.28.0</version>
         <configuration>
             <printFailingErrors>true</printFailingErrors>
+            <rulesets>
+              <ruleset>/rulesets/java/maven-pmd-plugin-default.xml</ruleset>
+              <ruleset>pmd-ruleset.xml</ruleset>
+            </rulesets>
         </configuration>
         <executions>
           <execution>

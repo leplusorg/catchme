@@ -10,7 +10,7 @@
   },
   "homepage": "https://leplusorg.github.io/catchme/",
   "engines": {
-    "node": ">=20"
+    "node": ">=24.5.0"
   },
   "packageManager": "pnpm@12.9.1+sha512.06b055fff5cd20dc12781de173ced3310ce0951bf2ec620211a16045d5444d5c93a663210764ef29a653a610459ba0368f0e74f84d80c54723cf95aae7bc0d6d",
   "scripts": {
@@ -19,7 +19,8 @@
     "test": "turbo run test && node scripts/check-vscode-api.mjs floor latest",
     "lint": "turbo run lint",
     "clean": "turbo run clean",
-    "typecheck": "tsc --build",
+    "//typecheck": "tsc --build covers the TypeScript sources. tsconfig.js.json adds the plain JavaScript: the core smoke and integration harnesses, scripts/ and the site's data and tests. The unit tests are checked by each package's lint script (tsconfig.test.json).",
+    "typecheck": "tsc --build && tsc -p tsconfig.js.json",
     "//typecheck:vscode-api": "The API half of `test`, on its own, for when that is all you want to re-run. Add --strict to turn an unreachable registry into a failure instead of a skip. See ADR-0019.",
     "typecheck:vscode-api": "node scripts/check-vscode-api.mjs",
     "//build:server": "Runs the Maven wrapper from server-java/ (mvnw resolves .mvn/ relative to the cwd, so the cd is required).",
@@ -32,7 +33,7 @@
     "site": "pnpm --filter @leplusorg/catchme-site run serve"
   },
   "devDependencies": {
-    "@types/node": "26.6.12",
+    "@types/node": "22.20.8",
     "turbo": "2.11.17",
     "typescript": "7.1.2"
   }

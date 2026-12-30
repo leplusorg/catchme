@@ -8,7 +8,9 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import org.eclipse.core.runtime.CoreException;
 import org.eclipse.core.runtime.IProgressMonitor;
+import org.eclipse.core.runtime.OperationCanceledException;
 import org.eclipse.jdt.core.ICompilationUnit;
 import org.eclipse.jdt.core.IJavaElement;
 import org.eclipse.jdt.core.IMethod;
@@ -99,13 +101,15 @@ public final class ExceptionFlowAnalyzer {
     CompilationUnit root = parse(unit);
     ASTNode node = nodeAt(root, line, character);
     ThrowStatement stmt = enclosingThrow(node);
+    // The PMD suppressions below: the map is one JSON object, not a collection of results. An empty
+    // one would reach the client as {} instead of null, which is the "no throw here" answer.
     if (stmt == null) {
-      return null;
+      return null; // NOPMD - ReturnEmptyCollectionRatherThanNull, see above
     }
     ITypeBinding thrown =
         stmt.getExpression() == null ? null : stmt.getExpression().resolveTypeBinding();
     if (thrown == null) {
-      return null;
+      return null; // NOPMD - ReturnEmptyCollectionRatherThanNull, see above
     }
     return Json.throwSite(unit, Json.range(root, stmt), Json.exceptionType(thrown), false);
   }
@@ -216,7 +220,7 @@ public final class ExceptionFlowAnalyzer {
     result.put("throwSite", throwSiteJson);
     result.put("paths", paths);
     result.put("terminals", terminals);
-    result.put("partial", partial);
+    result.put("partial", Boolean.valueOf(partial));
     if (!diagnostics.isEmpty()) {
       result.put("diagnostics", diagnostics);
     }
@@ -267,7 +271,7 @@ public final class ExceptionFlowAnalyzer {
       current = parent;
       parent = current.getParent();
     }
-    return null;
+    return null; // NOPMD - ReturnEmptyCollectionRatherThanNull: null is "no sink", as documented
   }
 
   /**
@@ -303,11 +307,13 @@ public final class ExceptionFlowAnalyzer {
    * @return true when an exception from {@code ascendedFrom} can be caught by {@code tryStmt}.
    */
   private boolean isProtectedRegion(ASTNode ascendedFrom, TryStatement tryStmt) {
-    if (ascendedFrom == tryStmt.getBody()) {
+    // The PMD suppressions below: identity is the question, which child of the try the walk came up
+    // through. ASTNode.equals is identity anyway, and final.
+    if (ascendedFrom == tryStmt.getBody()) { // NOPMD - CompareObjectsWithEquals, see above
       return true;
     }
     for (Object resource : tryStmt.resources()) {
-      if (ascendedFrom == resource) {
+      if (ascendedFrom == resource) { // NOPMD - CompareObjectsWithEquals, see above
         return true;
       }
     }
@@ -360,6 +366,9 @@ public final class ExceptionFlowAnalyzer {
    * @param diagnostics where a failed search is reported.
    * @return the call sites; empty when the method has no binding or the search fails.
    */
+  // Java 21 has no unnamed catch parameter (`_`) for the ignored OperationCanceledException. Keep
+  // this to the one method. TODO.md has the item for when the baseline moves past 21.
+  @SuppressWarnings("unused")
   private List<CallSite> findCallers(MethodDeclaration method, List<String> diagnostics) {
     IMethodBinding binding = method.resolveBinding();
     if (binding == null) {
@@ -402,7 +411,9 @@ public final class ExceptionFlowAnalyzer {
                       new IJavaElement[] {element.getJavaProject()}),
               requester,
               monitor);
-    } catch (Exception e) {
+    } catch (OperationCanceledException e) {
+      return out; // not a failure: outOfBudget() now ends the walk with what was found so far
+    } catch (CoreException e) {
       diagnostics.add("Caller search failed for " + binding.getName() + ": " + e.getMessage());
     }
     return out;

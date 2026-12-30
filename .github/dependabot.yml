@@ -24,6 +24,14 @@ updates:
       # This ignores the *floor* only. The newest published version is tracked
       # separately by the tools/vscode-types-latest entry below.
       - dependency-name: "@types/vscode"
+      # Same idea for @types/node: it declares which Node APIs the compiler
+      # accepts, so its major tracks the oldest Node the code runs on. That is
+      # the extension host of the engines.vscode floor, Node 22 for VS Code
+      # 1.105, not CI's newer node-version (which the dev tooling needs). Minor
+      # and patch updates still come through. Raise the major by hand, together
+      # with engines.vscode.
+      - dependency-name: "@types/node"
+        update-types: ["version-update:semver-major"]
   # The other half of the @types/vscode story: a manifest holding nothing but
   # the newest published version, so Dependabot opens a pull request when one
   # appears and CI compiles the workspace against it. That pull request is the

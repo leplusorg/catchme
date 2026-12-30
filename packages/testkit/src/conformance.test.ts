@@ -83,7 +83,7 @@ const fake = (o: FakeOpts = {}): ExceptionFlowProvider => {
       const base = o.sinks ?? [sink("caught", 5)];
       return resultOf(o.unstable && calls > 1 ? [sink("caught", 99)] : base);
     },
-  } as unknown as ExceptionFlowProvider;
+  };
 };
 
 const caseOf = (text: string): ConformanceCase => ({

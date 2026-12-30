@@ -178,11 +178,11 @@ export class JavaProvider implements ExceptionFlowProvider {
 
   private async invoke<T>(command: string, payload: unknown): Promise<T> {
     await this.ensureReady();
-    return (await vscode.commands.executeCommand<T>(
+    return await vscode.commands.executeCommand<T>(
       JAVA_EXECUTE_WORKSPACE_COMMAND,
       command,
       payload,
-    )) as T;
+    );
   }
 
   async resolveThrowSite(

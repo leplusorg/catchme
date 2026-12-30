@@ -43,7 +43,7 @@ jobs:
       - name: Setup Node
         uses: actions/setup-node@v7.2.0
         with:
-          node-version: 20
+          node-version: 24
           cache: pnpm
 
       - name: Install
@@ -58,7 +58,8 @@ jobs:
       # Separate from `build` on purpose: the `catchme` package is bundled by
       # esbuild, which strips types without checking them, so a type error in
       # packages/core/src does not fail the build. `tsc --build` walks the
-      # project references and is the only thing that typechecks it.
+      # project references and is the only thing that typechecks it. The
+      # second half checks the plain JavaScript (see tsconfig.js.json).
       - name: Typecheck
         run: pnpm run typecheck
 
@@ -177,7 +178,7 @@ jobs:
       - name: Setup Node
         uses: actions/setup-node@v7.2.0
         with:
-          node-version: 20
+          node-version: 24
           cache: pnpm
 
       - name: Setup JDK
@@ -257,7 +258,7 @@ jobs:
       - name: Setup Node
         uses: actions/setup-node@v7.2.0
         with:
-          node-version: 20
+          node-version: 24
           cache: pnpm
 
       - name: Install

@@ -33,6 +33,8 @@ import {
 import { rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
+import { Readable } from "node:stream";
+import { pipeline } from "node:stream/promises";
 import { fileURLToPath } from "node:url";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
@@ -69,24 +71,18 @@ async function ensureJdtls() {
   mkdirSync(CACHE, { recursive: true });
   const tar = path.join(CACHE, "jdtls.tar.gz");
   const res = await fetch(JDTLS_URL);
-  if (!res.ok) throw new Error(`download failed: HTTP ${res.status}`);
-  const out = createWriteStream(tar);
-  await new Promise((resolve, reject) => {
-    res.body.pipe
-      ? res.body.pipe(out)
-      : (async () => {
-          const { Readable } = await import("node:stream");
-          Readable.fromWeb(res.body).pipe(out);
-        })();
-    out.on("finish", resolve);
-    out.on("error", reject);
-  });
-  await new Promise((resolve, reject) => {
+  if (!res.ok || !res.body)
+    throw new Error(`download failed: HTTP ${res.status}`);
+  // pipeline, not pipe: a failed download must reject rather than hang.
+  await pipeline(Readable.fromWeb(res.body), createWriteStream(tar));
+  /** @type {Promise<void>} */
+  const extracted = new Promise((resolve, reject) => {
     const p = spawn("tar", ["xzf", tar, "-C", CACHE], { stdio: "inherit" });
     p.on("exit", (c) =>
       c === 0 ? resolve() : reject(new Error("tar failed")),
     );
   });
+  await extracted;
 }
 
 function configDir() {
@@ -124,13 +120,12 @@ function prepareFixture(dir, compliance) {
 }
 
 function start(data) {
-  const launcher = path.join(
-    CACHE,
-    "plugins",
-    readdirSync(path.join(CACHE, "plugins")).find((f) =>
-      f.startsWith("org.eclipse.equinox.launcher_"),
-    ),
+  const plugins = path.join(CACHE, "plugins");
+  const jar = readdirSync(plugins).find((f) =>
+    f.startsWith("org.eclipse.equinox.launcher_"),
   );
+  if (!jar) throw new Error(`no Equinox launcher in ${plugins}`);
+  const launcher = path.join(plugins, jar);
   return spawn(
     "java",
     [
@@ -181,16 +176,15 @@ function client(proc) {
       );
       if (!m) return;
       const len = Number(m[1]);
-      const start = headerEnd + 4;
-      if (buf.length < start + len) return;
-      const msg = JSON.parse(buf.slice(start, start + len).toString());
-      buf = buf.slice(start + len);
+      const bodyStart = headerEnd + 4;
+      if (buf.length < bodyStart + len) return;
+      const msg = JSON.parse(buf.slice(bodyStart, bodyStart + len).toString());
+      buf = buf.slice(bodyStart + len);
       if (msg.id !== undefined && pending.has(msg.id)) {
         const p = pending.get(msg.id);
         pending.delete(msg.id);
-        msg.error
-          ? p.rej(new Error(JSON.stringify(msg.error)))
-          : p.res(msg.result);
+        if (msg.error) p.rej(new Error(JSON.stringify(msg.error)));
+        else p.res(msg.result);
       } else if (msg.method) {
         notes.push(msg);
         if (msg.id !== undefined)
