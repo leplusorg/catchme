@@ -12,7 +12,7 @@
 # from this repository's own test configuration. Remove this entry once those
 # dependents accept glob 14.
 id = "GHSA-qxr8-q827-836c"
-ignoreUntil = 2027-01-31T00:00:00Z
+effectiveUntil = 2027-01-31T00:00:00Z
 reason = "Fix is glob 14, which no dependent accepts yet; only reachable through the repository's own test globs."
 
 [[IgnoredVulns]]
@@ -22,7 +22,7 @@ reason = "Fix is glob 14, which no dependent accepts yet; only reachable through
 # includeChildMatches (mocha 12.0.3, test-exclude 8.0.0 and @vscode/test-cli
 # 0.0.16 all keep the default, true). Remove with the entry above.
 id = "GHSA-ph72-6qx5-m2gq"
-ignoreUntil = 2027-01-31T00:00:00Z
+effectiveUntil = 2027-01-31T00:00:00Z
 reason = "Fix is glob 15, which no dependent accepts yet; no dependent sets includeChildMatches: false."
 
 [[IgnoredVulns]]
@@ -32,7 +32,7 @@ reason = "Fix is glob 15, which no dependent accepts yet; no dependent sets incl
 # tools only pass ignore patterns as strings, from the repository's own config.
 # Remove with the entries above.
 id = "GHSA-w4g8-mp59-hhc3"
-ignoreUntil = 2027-01-31T00:00:00Z
+effectiveUntil = 2027-01-31T00:00:00Z
 reason = "Fix is glob 15, which no dependent accepts yet; only reachable through custom ignore objects, which no dependent passes."
 
 [[IgnoredVulns]]
@@ -43,7 +43,7 @@ reason = "Fix is glob 15, which no dependent accepts yet; only reachable through
 # patterns this repository writes (.vscodeignore and the integration-test
 # config). Remove this entry once those dependents accept minimatch 11.
 id = "GHSA-g3hv-75wg-m249"
-ignoreUntil = 2027-01-31T00:00:00Z
+effectiveUntil = 2027-01-31T00:00:00Z
 reason = "Fix is minimatch 11, which no dependent accepts yet; only reachable through the repository's own patterns."
 
 [[IgnoredVulns]]
@@ -52,5 +52,5 @@ reason = "Fix is minimatch 11, which no dependent accepts yet; only reachable th
 # entry above. Only matters when a file name is escaped into a pattern, and the
 # names here are the repository's own files. Remove with the entry above.
 id = "GHSA-c859-jr93-m5j4"
-ignoreUntil = 2027-01-31T00:00:00Z
+effectiveUntil = 2027-01-31T00:00:00Z
 reason = "Fix is minimatch 11, which no dependent accepts yet; only applies to the repository's own file names."
