@@ -3,19 +3,6 @@
 # looked at again instead of being silently ignored forever.
 
 [[IgnoredVulns]]
-# braces (CVE-2026-93687; stack-exhaustion DoS through deeply nested patterns)
-# has no fixed release: 3.0.3 is both the last affected and the latest version.
-# It is only pulled in by chokidar 3 via @11ty/eleventy 3 and
-# @11ty/eleventy-dev-server 2 (site/), which only expand the site's own
-# hand-written watch globs, never untrusted input. chokidar 4 and later do not
-# depend on braces, but they dropped glob support, so overriding chokidar would
-# break Eleventy's watch mode. Remove this entry once braces publishes a fix or
-# the site moves to an Eleventy release on chokidar 5 (4.0 is still alpha).
-id = "GHSA-vfj7-8cjw-p6xm"
-ignoreUntil = 2027-01-04T00:00:00Z
-reason = "No fixed braces release; only reachable through Eleventy's watch globs, which come from the site's own config."
-
-[[IgnoredVulns]]
 # glob 13 (CVE-2026-137196; brace expansion in `ignore` patterns is not capped
 # like it is in `pattern`) is fixed only in 14.0.6. Every dependent still
 # requires ^13 in its latest release: mocha 12.0.3 and c8's test-exclude 8.0.0,
@@ -27,6 +14,26 @@ reason = "No fixed braces release; only reachable through Eleventy's watch globs
 id = "GHSA-qxr8-q827-836c"
 ignoreUntil = 2027-01-31T00:00:00Z
 reason = "Fix is glob 14, which no dependent accepts yet; only reachable through the repository's own test globs."
+
+[[IgnoredVulns]]
+# glob 13 (CVE-2026-162270; with includeChildMatches: false, the ignore pattern
+# glob builds for a matched directory does not escape its name) is fixed only
+# in 15.0.5. Same dependents as the entry above, none of which sets
+# includeChildMatches (mocha 12.0.3, test-exclude 8.0.0 and @vscode/test-cli
+# 0.0.16 all keep the default, true). Remove with the entry above.
+id = "GHSA-ph72-6qx5-m2gq"
+ignoreUntil = 2027-01-31T00:00:00Z
+reason = "Fix is glob 15, which no dependent accepts yet; no dependent sets includeChildMatches: false."
+
+[[IgnoredVulns]]
+# glob 13 (CVE-2026-162268; a custom ignore object's childrenIgnored() is not
+# checked for literal path prefixes) is fixed only in 15.0.14. Same dependents
+# as the entries above. Only matters with an IgnoreLike object, and those
+# tools only pass ignore patterns as strings, from the repository's own config.
+# Remove with the entries above.
+id = "GHSA-w4g8-mp59-hhc3"
+ignoreUntil = 2027-01-31T00:00:00Z
+reason = "Fix is glob 15, which no dependent accepts yet; only reachable through custom ignore objects, which no dependent passes."
 
 [[IgnoredVulns]]
 # minimatch 10 (CVE-2026-118764; denial of service through a pattern that
